@@ -90,7 +90,7 @@ def saveResults(results: dict):
 
 
 # list of file paths from data/hw5 directory to use as tickers
-files = [stock for stock in (pathlib.Path('data/hw5')).iterdir()]
+files = [stock for stock in (pathlib.Path('hw5/data')).iterdir()]
 
 # initialize dictionary that stores prices, profits, and return %s
 results = {}
