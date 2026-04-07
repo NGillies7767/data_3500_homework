@@ -41,18 +41,17 @@ def search_for_artist(token, artist_name):
         return None
     return json_result[0]
 
-# results in error, investigate
-def get_songs_by_artist(token, artist_id):
-    url = f"https://api.spotify.com/v1/artists/{artist_id}/top-tracks?country=US"
+def get_albums_by_artist(token, artist_id):
+    url = f"https://api.spotify.com/v1/artists/{artist_id}/albums?market=US&limit=10&include_groups=album"
     headers = get_auth_headers(token)
     result = get(url, headers=headers)
-    json_result = json.loads(result.content)
-    return json_result["tracks"]
+    json_result = json.loads(result.content)["items"]
+    return json_result
 
 token = get_token()
-result = search_for_artist(token, "ACDC")
+result = search_for_artist(token, "System of a Down")
 artist_id = result["id"]
-songs = get_songs_by_artist(token, artist_id)
+albums = get_albums_by_artist(token, artist_id)
 
-for i, song in enumerate(songs):
-    print(f"{i + 1}, {songs["name"]}")
+for album in albums:
+    print(f"{album["name"]}")
