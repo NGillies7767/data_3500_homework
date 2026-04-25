@@ -1,9 +1,19 @@
-from dotenv import load_dotenv
-import os
-from requests import get
-import json
-import csv
-import numpy as np
+from dotenv import load_dotenv  # loads .env with key for API access
+import os                       # reads location of files within environment
+from requests import get        # retrieves data from API
+import json                     # translation between dictionaries/lists and .json files
+import csv                      # translation between dictionaries/lists and .csv files
+import numpy as np              # easy statistical calculations (summary statistics)
+
+## ----------------------------------- Initialization -----------------------------------
+## We want to identify the libraries, keys, and functions needed to handle the National
+## Park API data. Additionally, this will also store some functions either to remove
+## clutter or to seperate different actions. (As I write this, mostly to remove clutter
+## from bottom of the screen)
+
+## Questions: Using the National Park API data...
+## What is the distribution of amentities across national parks with campgrounds?
+## How does the distribution of amentities differ across parks vs. places?
 
 
 # Retrieve key from environment (personal key)
@@ -18,6 +28,7 @@ def get_activities(activity: str, key: str):
     result = json.loads(retrieve.content)["data"][0]
     return result
 
+
 def get_parks(key: str, act_id: str = None):
     # searches for National Parks related to activity, returns activity name, ID, and parks containing activity
     if act_id != None:
@@ -27,6 +38,7 @@ def get_parks(key: str, act_id: str = None):
     retrieve = get(url)
     result = json.loads(retrieve.content)["data"][0]["parks"]
     return result
+
 
 def get_amentities_by_places(parkCode: list, key: str):
     # searches for amentities within places within a list of park codes
@@ -38,10 +50,12 @@ def get_amentities_by_places(parkCode: list, key: str):
     result = json.loads(retrieve.content)["data"]
     return result
 
+
 def get_dist(amentity: str, data: list, full_park_list: list, full_place_list: list):
     parks = amentity_dist_of_parks(amentity, data, full_park_list)
     places = amentity_dist_of_places(amentity, data, full_place_list)
     return parks, places
+
 
 def amentity_dist_of_parks(amentity, data, all_parks):
     # Finds the proportion of parks with an amentity and summary statistics for distribution of places with amentites per park with at least one of amentity
@@ -70,6 +84,7 @@ def amentity_dist_of_parks(amentity, data, all_parks):
     results = {"%Park": park_prop, "n": len(park_list), "Min": minc, "Q1": q_one, "Median": median, "Mean": mean, "Q3": q_thr, "Max": maxc}
     return results
 
+
 def amentity_dist_of_places(amentity, data, all_places):
     # Finds the proportion of places with an amentity and summary statistics for distribution of amentites per place with at least one of amentity
 
@@ -96,6 +111,14 @@ def amentity_dist_of_places(amentity, data, all_places):
     mean = np.mean(ament_count)
     results =  {"%Places": place_prop, "n": len(place_list), "Min": minc, "Q1": q_one, "Median": median, "Mean": mean, "Q3": q_thr, "Max": maxc}
     return results
+
+
+
+## ----------------------------------- Data Gathering/Cleaning -----------------------------------
+## Pull data from National Park API, we want to gather data about each park and left join to the
+## places in each park. For each place, we will left join for each different amentity for each place.
+## This means duplicated park and place names within the data, but this will be the easiest way to
+## organize the data in this context.
 
 
 # Get camping activity id
@@ -133,6 +156,7 @@ for amentity in df:
 # Determine if file exists and keys in dictionaries (homogenous)
 file_exists = os.path.isfile("final_project/NPcamp_amentities.csv")
 cols = list(NPcamp_amentities[0].keys())
+
 # Open csv file in 'append' mode, add header if file did not exist
 # otherwise, write rows (or new rows) to csv
 with open("final_project/NPcamp_amentities.csv", "a") as df:
@@ -142,10 +166,11 @@ with open("final_project/NPcamp_amentities.csv", "a") as df:
     writer.writerows(NPcamp_amentities)
 
 
-
-# Analysis time!
+## ----------------------------------- Analysis -----------------------------------
+## Reiterate and answer our questions with our output:
 ## What is the distribution of amentities across all parks with campgrounds?
 ## How does the distribution of amentities differ across parks vs. places?
+
 
 # Initialize storage of results
 results = []
@@ -204,7 +229,7 @@ for amentity in amentities:
     print()
 print("----------------------------------------------")
 
-# Save results to json file
+# Save results to results.json file (overwrite for every time this script runs)
 with open("final_project/results.json", 'w') as jres:
     json.dump(results, jres)
 print("Results of analysis saved to results.json")
